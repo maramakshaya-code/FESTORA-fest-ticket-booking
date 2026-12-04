@@ -1,75 +1,150 @@
-# FESTORA – Book • Attend • Enjoy
+# 🎉 FESTORA – College Fest Ticket Booking System
 
-A Flask + SQLite college-fest booking demo. It includes student/admin login, event creation, individual/group booking, snack selection, clearly labelled simulated payment, QR e-passes, PDF downloads and admin attendance check-in.
+FESTORA is a web-based College Fest Ticket Booking System developed using Python Flask. It helps students explore college events, book tickets, and manage their bookings through a simple and user-friendly interface.
 
-## Requirements
-- Python 3.10+
-- VS Code (recommended)
+The platform also provides an Admin Dashboard to manage events and monitor student bookings.
 
-## Windows setup (PowerShell)
+## 🚀 Features
 
-Run these commands from the `FESTORA` folder:
+### 👨‍💼 Admin Module
+- Secure Admin Login
+- Admin Dashboard
+- Create and Manage Events
+- View Student Booking Details
+- Manage Event Information
+
+### 🎓 Student Module
+- Student Registration
+- Secure Student Login
+- Browse Available Events
+- View Event Details
+- Book Individual Tickets
+- View My Bookings
+- QR Code Ticket Generation
+- Booking Confirmation
+
+### 🔐 Security Features
+- Password Hashing
+- Role-Based Access Control
+- Separate Admin and Student Login
+- Protected Dashboard Routes
+- Environment-Based Secret Configuration
+- Secure Session Management
+
+## 🛠️ Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Backend Programming |
+| Flask | Web Framework |
+| SQLite | Database |
+| HTML5 | Page Structure |
+| CSS3 | Styling |
+| JavaScript | Frontend Interactions |
+| Bootstrap | Responsive UI |
+
+## 📂 Project Structure
+
+```text
+FESTORA/
+│
+├── app.py
+├── config.py
+├── extensions.py
+├── models.py
+├── init_db.py
+├── password_reset.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+│
+├── static/
+│   ├── css/
+│   ├── js/
+│   └── uploads/
+│
+├── templates/
+│   ├── admin/
+│   └── student/
+│
+└── README.md
+```
+
+## ⚙️ Installation and Setup
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/maramakshaya-code/FESTORA-fest-ticket-booking.git
+```
+
+### 2. Open Project Folder
+
+```bash
+cd FESTORA-fest-ticket-booking
+```
+
+### 3. Create Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+### 4. Activate Virtual Environment
+
+**Windows:**
 
 ```powershell
-python -m venv venv
-.\venv\Scripts\Activate.ps1
-Copy-Item .env.example .env
+venv\Scripts\activate
+```
+
+### 5. Install Dependencies
+
+```bash
 pip install -r requirements.txt
 ```
 
-Open `.env` in VS Code and replace **both** placeholder values:
-- `SECRET_KEY`: generate with `python -c "import secrets; print(secrets.token_urlsafe(48))"`
-- `ADMIN_SETUP_CODE`: generate with `python -c "import secrets; print(secrets.token_urlsafe(32))"`
+### 6. Configure Environment Variables
 
-Use a different generated value for each setting. Never commit `.env` or share its contents. Then initialize and run:
+Create a `.env` file using `.env.example` as a template.
 
-```powershell
+Set your own secure `SECRET_KEY` and `ADMIN_SETUP_CODE` values. Never upload your actual `.env` file to GitHub.
+
+### 7. Initialize Database
+
+```bash
 python init_db.py
+```
+
+### 8. Run the Application
+
+```bash
 python app.py
 ```
 
-If PowerShell blocks activation, use Command Prompt:
+Open your browser and visit:
 
-```cmd
-venv\Scripts\activate.bat
+```text
+http://127.0.0.1:5000
 ```
 
-Open http://127.0.0.1:5000.
+## 🎬 Demo Video
 
-## First administrator setup
+Watch the FESTORA project demonstration:
+https://github.com/maramakshaya-code/FESTORA-fest-ticket-booking/blob/main/fest%20ticket%20booking%20video%20(1)-compress-video-to-size.mp4
 
-1. Keep the generated `ADMIN_SETUP_CODE` in your private `.env` file.
-2. Open http://127.0.0.1:5000/admin/setup.
-3. Enter the setup code, an admin username/email and a unique password of at least 12 characters.
-4. The setup page closes after the first administrator is created. Existing databases that already contain an administrator should use that administrator account instead of running first-admin setup again.
+## 🎯 Project Objective
 
-There is **no hardcoded default administrator username or password** in this version. After signing in, an administrator can open **Manage admins** from the dashboard to create additional administrator accounts. Public student registration always creates a student role; it cannot create administrators. The old demo credentials have been removed. If a previous copy of the project was run, change any old administrator password and remove/replace any database that contains real student data.
+The main objective of FESTORA is to simplify college fest event management and ticket booking by providing a centralized online platform for students and administrators.
 
-## Student test
-Register a fictional student using an example-domain email such as `demo.student@example.com`. Do not use real student details in screenshots, GitHub, or sample databases.
+## 👩‍💻 Developer
 
-## Security notes
-- Passwords are stored as Werkzeug password hashes, never as plain text.
-- Flask-WTF CSRF protection is enabled; every state-changing form must include a CSRF token.
-- Logout uses POST rather than GET.
-- User-submitted text is displayed with normal Jinja autoescaping; do not add `|safe` to database content.
-- Secrets are loaded from `.env`; `.env` is excluded by `.gitignore`.
-- Session cookies use HttpOnly and SameSite settings; Secure is enabled when `FLASK_ENV=production`.
-- Debug mode is off by default. Never enable it on a public server.
-- QR codes contain an opaque random token, not student details.
-- The payment route is a **local simulation only** and does not process real payments.
-- Deploy only behind HTTPS and use a production WSGI server; do not use Flask's development server in production.
+**Akshaya**
 
-## Important limitations
-This is a student-project foundation, not a production-certified ticketing system. A real deployment still needs security testing, rate limiting and login lockout, database transaction/concurrency testing for event capacity and snack inventory, verified payment-provider integration, operational backups, and a privacy/retention policy. The camera scanner loads a third-party JavaScript library from a CDN; review and pin vendor assets before production use.
+GitHub: [maramakshaya-code](https://github.com/maramakshaya-code)
 
+---
 
-## Reset a forgotten local account password
+⭐ If you like this project, consider giving it a star on GitHub!
 
-From the project folder with the virtual environment activated, run:
-
-```powershell
-python password_reset.py
-```
-
-Choose `admin` or `student`, enter the username, then enter and confirm a new password. The script updates only that account's password hash; it does not delete the account or change its role. Keep this script local and do not expose shell access to untrusted users.
+**FESTORA – Discover Events. Book Tickets. Celebrate Together!**
