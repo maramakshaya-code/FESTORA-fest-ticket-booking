@@ -8,3 +8,4 @@ Pillow>=10
 reportlab>=4
 pandas>=2
 psycopg[binary]>=3.2,<4
+gunicorn>=22,<24
