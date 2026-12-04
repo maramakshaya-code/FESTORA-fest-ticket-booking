@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h1>QR Attendance Check-in</h1>
+    <p class="text-muted">Scan the QR code on a student's e-pass, or enter the Booking ID / QR token manually.</p>
+
+    <div class="card shadow-sm mb-4">
+      <div class="card-body">
+        <h5 class="card-title">Camera QR scanner</h5>
+        <p class="small text-muted">Allow camera access when your browser asks. Camera scanning works on localhost or an HTTPS website.</p>
+        <div id="qr-reader" class="mb-3" style="max-width:520px; width:100%;"></div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button type="button" class="btn btn-primary" id="start-camera">Start camera</button>
+          <button type="button" class="btn btn-outline-secondary" id="stop-camera" disabled>Stop camera</button>
+        </div>
+        <div id="camera-message" class="small mt-2" role="status"></div>
+      </div>
+    </div>
+
+    <form method="post" class="auth-card" id="manual-scan-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <label for="token">Booking ID or QR token</label>
+      <input class="form-control" id="token" name="token" autocomplete="off" placeholder="Example: FST-XXXXXXXXXX" required>
+      <button class="btn btn-success mt-3" type="submit">Verify and check in</button>
+    </form>
+
+    {% if result %}
+      <div class="alert alert-{{ 'success' if result.ok else 'danger' }} mt-3" role="alert">{{ result.message }}</div>
+    {% endif %}
+  </div>
+</div>
+
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(() => {
+  const startButton = document.getElementById('start-camera');
+  const stopButton = document.getElementById('stop-camera');
+  const input = document.getElementById('token');
+  const form = document.getElementById('manual-scan-form');
+  const message = document.getElementById('camera-message');
+  let scanner = null;
+  let running = false;
+
+  async function stopScanner() {
+    if (scanner && running) {
+      try { await scanner.stop(); } catch (e) { /* camera may already be stopped */ }
+      running = false;
+      stopButton.disabled = true;
+      startButton.disabled = false;
+    }
+  }
+
+  startButton.addEventListener('click', async () => {
+    if (!window.Html5Qrcode) {
+      message.textContent = 'QR scanner library could not load. Check your internet connection and refresh.';
+      return;
+    }
+    try {
+      message.textContent = 'Requesting camera access…';
+      scanner = scanner || new Html5Qrcode('qr-reader');
+      const cameras = await Html5Qrcode.getCameras();
+      if (!cameras || !cameras.length) throw new Error('No camera was found on this device.');
+      const preferred = cameras.find(c => /back|rear|environment/i.test(c.label)) || cameras[0];
+      await scanner.start(preferred.id, { fps: 10, qrbox: { width: 240, height: 240 } }, async decodedText => {
+        input.value = decodedText.trim();
+        message.textContent = 'QR detected. Verifying pass…';
+        await stopScanner();
+        form.requestSubmit();
+      });
+      running = true;
+      startButton.disabled = true;
+      stopButton.disabled = false;
+      message.textContent = 'Camera is active. Hold the student QR code inside the scan box.';
+    } catch (error) {
+      message.textContent = error.message || 'Could not start the camera. Check browser camera permissions.';
+    }
+  });
+
+  stopButton.addEventListener('click', async () => {
+    await stopScanner();
+    message.textContent = 'Camera stopped.';
+  });
+  window.addEventListener('beforeunload', () => { if (scanner && running) scanner.stop(); });
+})();
+</script>
+{% endblock %}

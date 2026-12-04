@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>Fest Announcements</h1>{% for a in items %}<div class="card fest-card p-3 mb-3"><h4>{{ a.title }}</h4><p>{{ a.body }}</p><small>{{ a.created_at }}</small></div>{% else %}<p>No announcements.</p>{% endfor %}{% endblock %}

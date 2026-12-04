@@ -1,0 +1,1 @@
+// Booking page interactions are currently embedded in booking.html.

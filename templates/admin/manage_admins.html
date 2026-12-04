@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Manage administrators · FESTORA{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div><p class="eyebrow">FESTORA CONTROL CENTRE</p><h1>Manage administrators</h1>
+    <p class="text-muted">Only signed-in administrators can create additional administrator accounts.</p></div>
+    <a class="btn btn-outline-light" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+  </div>
+  <div class="row g-4">
+    <div class="col-lg-5"><section class="glass-panel p-4">
+      <h2 class="h4">Create administrator</h2>
+      <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label mt-3" for="full_name">Full name</label>
+        <input class="form-control" id="full_name" name="full_name" maxlength="120" required>
+        <label class="form-label mt-3" for="username">Username</label>
+        <input class="form-control" id="username" name="username" maxlength="50" autocomplete="off" required>
+        <label class="form-label mt-3" for="email">Email</label>
+        <input class="form-control" id="email" name="email" type="email" maxlength="160" required>
+        <label class="form-label mt-3" for="password">Temporary password (12–128 characters)</label>
+        <input class="form-control" id="password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+        <button class="btn btn-primary w-100 mt-4" type="submit">Create administrator</button>
+      </form>
+    </section></div>
+    <div class="col-lg-7"><section class="glass-panel p-4">
+      <h2 class="h4">Current administrators</h2>
+      <div class="table-responsive"><table class="table fest-table align-middle">
+        <thead><tr><th>Name</th><th>Username</th><th>Email</th></tr></thead>
+        <tbody>{% for admin in admins %}
+          <tr><td>{{ admin.full_name }}</td><td>{{ admin.username }}</td><td>{{ admin.email }}</td></tr>
+        {% else %}<tr><td colspan="3">No administrators found.</td></tr>{% endfor %}</tbody>
+      </table></div>
+      <p class="small text-muted mb-0">Administrator accounts cannot be removed from this page, preventing accidental removal of the final administrator.</p>
+    </section></div>
+  </div>
+</div>
+{% endblock %}

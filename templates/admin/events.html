@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Manage Events</h1>
+<div class="card fest-card mb-4">
+  <div class="card-body">
+    <h4>Add Event</h4>
+    <p class="text-muted">Only today’s date and future dates are allowed. Past event dates cannot be selected or submitted.</p>
+    <form method="post" class="row g-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      {% for n,l,t in [('name','Event name','text'),('subcategory','Subcategory','text'),('event_date','Date','date'),('start_time','Start time','time'),('end_time','End time','time'),('venue','Venue','text'),('price','Price (₹)','number'),('capacity','Capacity','number')] %}
+      <div class="col-md-6">
+        <label class="form-label">{{ l }}</label>
+        <input class="form-control" name="{{ n }}" type="{{ t }}"
+          {% if n in ['name','event_date'] %}required{% endif %}
+          {% if n == 'event_date' %}min="{{ today.isoformat() }}"{% endif %}
+          {% if n=='price' %}step="0.01" min="0"{% endif %}
+          {% if n=='capacity' %}min="1"{% endif %}>
+      </div>
+      {% endfor %}
+      <div class="col-md-6"><label class="form-label">Category</label><select class="form-select" name="category"><option>Formal</option><option>Cultural</option></select></div>
+      <div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description"></textarea></div>
+      <div class="col-12"><button class="btn btn-primary">Create event</button></div>
+    </form>
+  </div>
+</div>
+
+<section class="mb-4">
+  <div class="d-flex align-items-center justify-content-between mb-2"><h3 class="mb-0">Upcoming Events</h3><span class="badge bg-primary">{{ upcoming_events|length }}</span></div>
+  {% if upcoming_events %}
+    {% for e in upcoming_events %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom py-3">
+      <div><strong>{{ e.name }}</strong><div class="text-muted small">{{ e.event_date }} · {{ e.start_time }}–{{ e.end_time }} · ₹{{ '%.2f'|format(e.price) }} · {{ e.booked_count }}/{{ e.capacity }} booked</div></div>
+      <form method="post" action="{{ url_for('delete_event',event_id=e.id) }}" onsubmit="return confirm('Delete this event?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </div>
+    {% endfor %}
+  {% else %}<p class="text-muted">There are no upcoming events.</p>{% endif %}
+</section>
+
+<section>
+  <div class="d-flex align-items-center justify-content-between mb-2"><h3 class="mb-0">Completed Events</h3><span class="badge bg-secondary">{{ completed_events|length }}</span></div>
+  {% if completed_events %}
+    {% for e in completed_events %}
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom py-3">
+      <div><strong>{{ e.name }}</strong><div class="text-muted small">{{ e.event_date }} · {{ e.start_time }}–{{ e.end_time }} · ₹{{ '%.2f'|format(e.price) }} · {{ e.booked_count }}/{{ e.capacity }} booked</div></div>
+      <form method="post" action="{{ url_for('delete_event',event_id=e.id) }}" onsubmit="return confirm('Delete this event?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form>
+    </div>
+    {% endfor %}
+  {% else %}<p class="text-muted">There are no completed events.</p>{% endif %}
+</section>
+{% endblock %}
